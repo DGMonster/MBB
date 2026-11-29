@@ -60,6 +60,7 @@ MBB_OPTIONS_DETACH_COMBAT = "Нельзя изменить во время бо�
 	MBB_MANAGER_DISABLED = "На миникарте";
 	MBB_MANAGER_MISSING = "Не загружено";
 	MBB_MANAGER_RESCAN = "Пересканировать";
+	MBB_OPTIONS_RESCAN_HINT = "Не хватает кнопки аддона? Повторите поиск кнопок миникарты. Также можно ввести /mbb rescan в чате. Кнопки, созданные позднее, могут потребовать ручного поиска. Доступно вне боя.";
 	MBB_MANAGER_CLOSE = "Закрыть";
 	MBB_MANAGER_COUNT = "Известных кнопок: %d";
 	MBB_MANAGER_EMPTY = "Кнопки пока не обнаружены. Используйте пересканирование.";

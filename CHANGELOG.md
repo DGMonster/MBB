@@ -1,5 +1,25 @@
 # Changelog
 
+## v2.0.12-rc
+
+### English
+
+- Include the /mbb rescan chat alternative in the settings tooltip, translated into all eight included languages.
+- Add a directly accessible Rescan button in MBB settings, with a hint for missing addon buttons.
+- Replace recurring minimap discovery with two startup scans: approximately 3 and 90 seconds after login or reload.
+- Defer due scans until combat ends. If both deadlines pass during combat, perform one combined scan afterward.
+- Keep manual rescanning available through the Button Manager and `/mbb rescan`. Buttons created after the second scan may require a manual rescan.
+- Use the same startup schedule on all clients, replacing the old additional TBC scans.
+
+### Deutsch
+
+- Hinweis auf die Alternative /mbb rescan im Chat in allen acht enthaltenen Sprachen ergänzt.
+- Direkt erreichbaren Button "Neu scannen" in den MBB-Einstellungen mit Hinweis für fehlende Addon-Buttons ergänzt.
+- Wiederkehrende Minimap-Suche durch zwei Startscans ersetzt: etwa 3 und 90 Sekunden nach Login oder Reload.
+- Fällige Scans warten bis nach dem Kampf. Werden beide Zeitpunkte im Kampf überschritten, erfolgt danach ein gemeinsamer Scan.
+- Manuelles Neuscannen bleibt in der Button-Verwaltung und über `/mbb rescan` verfügbar. Später erstellte Buttons können einen manuellen Scan benötigen.
+- Gemeinsamer Startablauf für alle Clients statt zusätzlicher TBC-Scans.
+
 ## v2.0.11-rc
 
 ### English

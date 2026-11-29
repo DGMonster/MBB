@@ -60,6 +60,7 @@ MBB_OPTIONS_DETACH_COMBAT = "전투 중에는 변경할 수 없습니다.";
 	MBB_MANAGER_DISABLED = "미니맵";
 	MBB_MANAGER_MISSING = "로드되지 않음";
 	MBB_MANAGER_RESCAN = "다시 검색";
+	MBB_OPTIONS_RESCAN_HINT = "애드온 버튼이 보이지 않나요? 미니맵 버튼을 다시 검색하세요. 채팅창에 /mbb rescan을 입력해도 됩니다. 나중에 생성된 버튼은 수동 검색이 필요할 수 있습니다. 전투 중에는 사용할 수 없습니다.";
 	MBB_MANAGER_CLOSE = "닫기";
 	MBB_MANAGER_COUNT = "알려진 버튼 %d개";
 	MBB_MANAGER_EMPTY = "아직 감지된 버튼이 없습니다. 다시 검색을 사용하세요.";

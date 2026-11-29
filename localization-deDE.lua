@@ -63,6 +63,7 @@ if( GetLocale() == "deDE" ) then
 	MBB_MANAGER_DISABLED = "Auf Minimap";
 	MBB_MANAGER_MISSING = "Nicht geladen";
 	MBB_MANAGER_RESCAN = "Neu scannen";
+	MBB_OPTIONS_RESCAN_HINT = "Fehlt ein Addon-Button? Erneut nach Minimap-Buttons suchen. Alternativ /mbb rescan im Chat eingeben. Später erstellte Buttons benötigen eventuell einen manuellen Scan. Außerhalb des Kampfes verfügbar.";
 	MBB_MANAGER_CLOSE = "Schließen";
 	MBB_MANAGER_COUNT = "%d bekannte Buttons";
 	MBB_MANAGER_EMPTY = "Noch keine Buttons erkannt. Nutze „Neu scannen“.";

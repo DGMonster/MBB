@@ -942,10 +942,10 @@
 </CheckButton>
 <Button name="$parent_ManagerButton" inherits="UIPanelButtonTemplate" text="MBB_MANAGER_BUTTON">
     <Size>
-        <AbsDimension x="190" y="23" />
+        <AbsDimension x="210" y="23" />
     </Size>
     <Anchors>
-        <Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="162" y="-267" /></Offset></Anchor>
+        <Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="28" y="-267" /></Offset></Anchor>
     </Anchors>
     <Scripts>
         <OnClick>
@@ -953,6 +953,23 @@
         </OnClick>
     </Scripts>
 </Button>
+<Button name="$parent_RescanButton" inherits="UIPanelButtonTemplate" text="MBB_MANAGER_RESCAN">
+    <Size><AbsDimension x="204" y="23" /></Size>
+    <Anchors>
+        <Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="250" y="-267" /></Offset></Anchor>
+    </Anchors>
+    <Scripts>
+        <OnClick>MBB_Rescan();</OnClick>
+        <OnEnter>
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+            GameTooltip:SetText(MBB_MANAGER_RESCAN, 1, 1, 1);
+            GameTooltip:AddLine(MBB_OPTIONS_RESCAN_HINT, nil, nil, nil, true);
+            GameTooltip:Show();
+        </OnEnter>
+        <OnLeave>GameTooltip:Hide();</OnLeave>
+    </Scripts>
+</Button>
+
 <Button name="$parent_ProfileButton" inherits="UIPanelButtonTemplate" text="MBB_PROFILE_BUTTON">
     <Size>
         <AbsDimension x="118" y="23" />

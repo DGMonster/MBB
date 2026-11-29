@@ -18,7 +18,7 @@ local function MBB_GetMetadata(field)
 end
 
 local rawVersion = MBB_GetMetadata("Version")
-local sourceVersion = "v2.0.11-rc"
+local sourceVersion = "v2.0.12-rc"
 
 -- Read the version from TOC metadata when available. When the addon is
 -- installed directly from the source tree, do not accidentally read the
@@ -45,8 +45,6 @@ MBB_DebugInfo = {};
 
 MBB_DragFlag = 0;
 MBB_ShowTimeout = -1;
-MBB_CheckTime = 0;
-MBB_LastChildCount = -1;
 MBB_IsShown = 0;
 MBB_FuBar_MinimapContainer = "FuBarPlugin-MinimapContainer-2.0";
 
@@ -2518,31 +2516,23 @@ local function MBB_GetChildren(parent)
     return result;
 end
 
+-- Two startup scans only. Due scans wait for combat to end.
+local startupScanTimes;
 function MBB_OnUpdate(elapsed)
-	if( MBB_CheckTime >= 3 and not InCombatLockdown() ) then
-		MBB_CheckTime = 0;
-		
-		-- Only walk the child list when the number of minimap children changed.
-		-- Map-pin addons can parent 1000+ frames to the minimap, and reading
-		-- them all every 3 seconds causes a periodic frame hitch.
-		local childCount = Minimap:GetNumChildren();
-		if( childCount ~= MBB_LastChildCount ) then
-			MBB_LastChildCount = childCount;
-			local children = MBB_GetChildren(Minimap);
-			for _, child in ipairs(children) do
-				if( child:GetName() and not child.oshow and ((child:HasScript("OnClick") and not MBB_IsKnownButton(child:GetName(), 3)) or (MBB_isButtonToBeIncluded(child:GetName()))) ) then
-					MBB_PrepareButton(child:GetName());
-					if( not MBB_IsInArray(MBB_Exclude, child:GetName()) ) then
-						MBB_AddButton(child:GetName());
-						MBB_SetPositions();
-					end
-				end
-			end
-		end
-	else
-		MBB_CheckTime = MBB_CheckTime + elapsed;
-	end
-	
+    if (not MBB_Options) then return; end
+    if (startupScanTimes and not InCombatLockdown()) then
+        local now = GetTime();
+        if (now >= startupScanTimes[1] and MBB_Options) then
+            if (MBB_Rescan(true)) then
+                -- Coalesce both deadlines if a long combat delayed both scans.
+                while (startupScanTimes[1] and now >= startupScanTimes[1]) do
+                    table.remove(startupScanTimes, 1);
+                end
+                if (not startupScanTimes[1]) then startupScanTimes = nil; end
+            end
+        end
+    end
+
 	if( MBB_DragFlag == 1 and MBB_Options.AttachToMinimap == 1 ) then
 		local xpos,ypos = GetCursorPosition();
 		local xmin,ymin = Minimap:GetLeft(), Minimap:GetBottom();
@@ -2565,10 +2555,10 @@ function MBB_OnUpdate(elapsed)
 	end
 end
 
-function MBB_Rescan()
+function MBB_Rescan(silent)
 	-- Avoid protected actions / taint issues during combat
 	if( InCombatLockdown and InCombatLockdown() ) then
-		MBB_Print("MBB: Can't rescan during combat.")
+		if (not silent) then MBB_Print("MBB: Can't rescan during combat."); end
 		return
 	end
 
@@ -2578,7 +2568,7 @@ function MBB_Rescan()
 	for _, child in ipairs(children) do
 		local name = child:GetName()
 		if( name and not child.oshow ) then
-			-- Same detection logic as the periodic scan
+			-- Shared by startup discovery and manual rescanning
 			if( (child:HasScript("OnClick") and not MBB_IsKnownButton(name, 3)) or MBB_isButtonToBeIncluded(name) ) then
 				MBB_PrepareButton(name)
 
@@ -2594,11 +2584,13 @@ function MBB_Rescan()
 	MBB_SetPositions()
 
 	-- Chat feedback (localized if available)
+	if (silent) then return true; end
 	if( MBB_RESCAN_DONE ) then
 		MBB_Print(string.format(MBB_RESCAN_DONE, added))
 	else
 		MBB_Print("MBB: Rescan complete. Found " .. added .. " new minimap button(s).")
 	end
+    return true;
 end
 
 
@@ -3314,39 +3306,12 @@ firstRunFrame:SetScript("OnEvent", function()
         MBB_Print(MBB_FIRST_RUN_RESCAN or "Use /mbb rescan if buttons are missing.")
     end
 end)
--- TBC-only delayed rescan to catch late-registered minimap buttons
-local function MBB_IsTBC()
-    local _, _, _, interface = GetBuildInfo()
-    interface = tonumber(interface) or 0
-    return interface >= 20501 and interface < 30000
-end
-
-local function MBB_SafeScan()
-    -- In this addon the scan function is MBB_Rescan()
-    if type(MBB_Rescan) == "function" then
-        MBB_Rescan()
-    end
-end
-
-local function MBB_ScheduleTBCRescans()
-    if not MBB_IsTBC() then return end
-    if not C_Timer or not C_Timer.After then return end
-
-    -- 1) normaler Scan (falls du den schon woanders machst, kannst du diese Zeile entfernen)
-    MBB_SafeScan()
-
-    -- 2) delayed Scan (fängt die meisten Fälle ab)
-    C_Timer.After(1.5, MBB_SafeScan)
-
-    -- 3) optionaler "Spätzünder"-Scan für sehr viele Addons / langsame Logins
-    C_Timer.After(4.0, MBB_SafeScan)
-end
-
--- Hook an Login (einmalig)
-do
-    local f = CreateFrame("Frame")
-    f:RegisterEvent("PLAYER_LOGIN")
-    f:SetScript("OnEvent", function()
-        MBB_ScheduleTBCRescans()
-    end)
-end
+-- PLAYER_LOGIN fires after both a normal login and a UI reload.
+local startupScanEvents = CreateFrame("Frame");
+startupScanEvents:RegisterEvent("PLAYER_LOGIN");
+startupScanEvents:SetScript("OnEvent", function(self)
+    if (startupScanTimes) then return; end
+    local now = GetTime();
+    startupScanTimes = {now + 3, now + 90};
+    self:UnregisterEvent("PLAYER_LOGIN");
+end);

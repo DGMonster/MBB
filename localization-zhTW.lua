@@ -60,6 +60,7 @@ MBB_OPTIONS_DETACH_COMBAT = "戰鬥中無法變更。";
 	MBB_MANAGER_DISABLED = "在小地圖上";
 	MBB_MANAGER_MISSING = "未載入";
 	MBB_MANAGER_RESCAN = "重新掃描";
+	MBB_OPTIONS_RESCAN_HINT = "找不到插件按鈕？重新搜尋小地圖按鈕，也可以在聊天視窗輸入 /mbb rescan。稍後建立的按鈕可能需要手動重新掃描。僅可在非戰鬥狀態下使用。";
 	MBB_MANAGER_CLOSE = "關閉";
 	MBB_MANAGER_COUNT = "已知按鈕：%d";
 	MBB_MANAGER_EMPTY = "尚未偵測到按鈕。請使用「重新掃描」。";

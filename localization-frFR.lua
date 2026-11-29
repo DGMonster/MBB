@@ -58,6 +58,7 @@ if( GetLocale() == "frFR" ) then
 	MBB_MANAGER_DISABLED = "Sur la mini-carte";
 	MBB_MANAGER_MISSING = "Non chargé";
 	MBB_MANAGER_RESCAN = "Réanalyser";
+	MBB_OPTIONS_RESCAN_HINT = "Un bouton d’addon manque ? Recherchez à nouveau les boutons de la minicarte. Vous pouvez aussi saisir /mbb rescan dans le chat. Les boutons créés plus tard peuvent nécessiter une recherche manuelle. Disponible hors combat.";
 	MBB_MANAGER_CLOSE = "Fermer";
 	MBB_MANAGER_COUNT = "%d boutons connus";
 	MBB_MANAGER_EMPTY = "Aucun bouton détecté. Utilisez Réanalyser.";

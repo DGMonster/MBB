@@ -60,6 +60,7 @@ if( GetLocale() == "itIT" ) then
 	MBB_MANAGER_DISABLED = "Sulla minimappa";
 	MBB_MANAGER_MISSING = "Non caricato";
 	MBB_MANAGER_RESCAN = "Riscansiona";
+	MBB_OPTIONS_RESCAN_HINT = "Manca un pulsante di un addon? Cerca di nuovo i pulsanti della minimappa. Puoi anche digitare /mbb rescan in chat. I pulsanti creati successivamente potrebbero richiedere una scansione manuale. Disponibile fuori dal combattimento.";
 	MBB_MANAGER_CLOSE = "Chiudi";
 	MBB_MANAGER_COUNT = "%d pulsanti conosciuti";
 	MBB_MANAGER_EMPTY = "Nessun pulsante rilevato. Usa Riscansiona.";

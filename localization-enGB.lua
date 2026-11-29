@@ -66,6 +66,7 @@ MBB_MANAGER_ENABLED = "In MBB";
 MBB_MANAGER_DISABLED = "On Minimap";
 MBB_MANAGER_MISSING = "Not loaded";
 MBB_MANAGER_RESCAN = "Rescan";
+MBB_OPTIONS_RESCAN_HINT = "Missing an addon button? Search for minimap buttons again. You can also type /mbb rescan in chat. Later-created buttons may need a manual rescan. Available outside combat.";
 MBB_MANAGER_CLOSE = "Close";
 MBB_MANAGER_COUNT = "%d known buttons";
 MBB_MANAGER_EMPTY = "No buttons detected yet. Use Rescan.";

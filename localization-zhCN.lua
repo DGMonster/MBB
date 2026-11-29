@@ -60,6 +60,7 @@ MBB_OPTIONS_DETACH_COMBAT = "战斗中无法更改。";
 	MBB_MANAGER_DISABLED = "在小地图上";
 	MBB_MANAGER_MISSING = "未加载";
 	MBB_MANAGER_RESCAN = "重新扫描";
+	MBB_OPTIONS_RESCAN_HINT = "找不到插件按钮？重新搜索小地图按钮，也可以在聊天框输入 /mbb rescan。稍后创建的按钮可能需要手动重新扫描。仅可在非战斗状态下使用。";
 	MBB_MANAGER_CLOSE = "关闭";
 	MBB_MANAGER_COUNT = "已知按钮：%d";
 	MBB_MANAGER_EMPTY = "尚未检测到按钮。请使用“重新扫描”。";
