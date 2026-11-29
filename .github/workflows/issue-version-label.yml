@@ -26,6 +26,7 @@ jobs:
               ['Classic Era', 'Classic Era'],
               ['TBC Classic', 'TBC Classic'],
               ['MoP Classic', 'MoP Classic'],
+              ['Titan Reforged Classic (experimental)', 'Titan Reforged'],
             ]);
             const versionLabels = new Set(clientLabels.values());
             const required = [

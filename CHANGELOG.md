@@ -4,10 +4,12 @@
 
 ### English
 
+- Add Interface 38002 for experimental Titan Reforged Classic testing. Compatibility is not yet verified; community testers are welcome.
 - Preserve addon buttons' original click registration instead of forcing clicks on mouse-down. This prevents MBB from opening addon windows immediately when holding a release-click button to drag it.
 
 ### Deutsch
 
+- Interface 38002 für experimentelle Tests mit Titan Reforged Classic ergänzt. Kompatibilität noch nicht bestätigt; Community-Tester willkommen.
 - Ursprüngliche Klickregistrierung der Addon-Buttons beibehalten, statt Klicks beim Drücken zu erzwingen. Dadurch öffnet MBB bei Buttons mit Klickauslösung beim Loslassen das Addon-Fenster nicht schon beim Gedrückthalten zum Verschieben.
 
 ## v2.0.12-rc

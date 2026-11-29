@@ -1,4 +1,4 @@
-## Interface: 120105, 50504, 20506, 11509, 16001
+## Interface: 120105, 50504, 20506, 11509, 16001, 38002
 ## Author: GrazyMonster
 ## Credits: Original authors – karlsnyder, vallantv, SkunFly
 ## Contributors: CosmicCleric

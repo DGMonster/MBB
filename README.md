@@ -50,6 +50,14 @@ MBB Reborn 2.0 has been tested on all of the clients listed above.
 
 ---
 
+## Experimental: Titan Reforged Classic
+
+Titan Reforged Classic (Interface **38002**) is enabled for community testing. Compatibility has not yet been verified on this client.
+
+**Testers wanted!** If you play Titan Reforged, please report your MBB version, game build and any issues through [GitHub Issues](https://github.com/DGMonster/MBB/issues) or the CurseForge comments.
+
+---
+
 ## Button Manager
 
 MBB Reborn 2.0 introduces a new **Button Manager**.
