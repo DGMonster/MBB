@@ -1,5 +1,15 @@
 # Changelog
 
+## Unreleased / Noch nicht veröffentlicht
+
+### English
+
+- Preserve addon buttons' original click registration instead of forcing clicks on mouse-down. This prevents MBB from opening addon windows immediately when holding a release-click button to drag it.
+
+### Deutsch
+
+- Ursprüngliche Klickregistrierung der Addon-Buttons beibehalten, statt Klicks beim Drücken zu erzwingen. Dadurch öffnet MBB bei Buttons mit Klickauslösung beim Loslassen das Addon-Fenster nicht schon beim Gedrückthalten zum Verschieben.
+
 ## v2.0.12-rc
 
 ### English

@@ -1848,9 +1848,8 @@ function MBB_PrepareButton(name)
 	end
 	
 	if( buttonframe ) then
-		if( buttonframe.RegisterForClicks ) then
-			buttonframe:RegisterForClicks("LeftButtonDown", "RightButtonDown", "MiddleButtonDown");
-		end
+        -- Preserve the addon's click registration, including release-to-click
+        -- behavior needed to drag minimap icons without opening their windows.
 		
 		buttonframe.isvisible = buttonframe:IsVisible();
 		
