@@ -1,6 +1,16 @@
 # Changelog
 
-## Unreleased / Noch nicht veröffentlicht
+## v2.0.14-rc
+
+### English
+
+- Add Retail interface version `120107`.
+
+### Deutsch
+
+- Retail-Interface-Version `120107` ergänzt.
+
+## v2.0.13-rc
 
 ### English
 

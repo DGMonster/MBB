@@ -23,19 +23,13 @@
 		</Anchors>
 		<Layers>
 			<Layer level="BACKGROUND">
-				<Texture name="$parent_Texture" file="Interface\AddOns\MBB\Textures\MiniLogo">
-					<Size>
-						<AbsDimension x="22" y="22" />
-					</Size>
-					<Anchors>
-						<Anchor point="TOPLEFT">
-							<Offset>
-								<AbsDimension x="5" y="-5" />
-							</Offset>
-						</Anchor>
-					</Anchors>
-					<TexCoords left="0.075" right="0.925" top="0.075" bottom="0.925" />
-				</Texture>
+				<Texture name="$parent_Texture" file="Interface\AddOns\MBB\Textures\MiniLogoSimple">
+                    <Size><AbsDimension x="18" y="18" /></Size>
+                    <Anchors>
+                        <Anchor point="TOPLEFT"><Offset><AbsDimension x="7" y="-7" /></Offset></Anchor>
+                    </Anchors>
+                    <TexCoords left="0" right="1" top="0" bottom="1" />
+                </Texture>
 			</Layer>
 			<Layer level="OVERLAY">
 				<Texture file="Interface\Minimap\MiniMap-TrackingBorder">
@@ -62,7 +56,7 @@
 				MBB_MinimapButtonFrame_Texture:SetTexCoord(0,1,0,1);
 			</OnMouseDown>
 			<OnMouseUp>
-				MBB_MinimapButtonFrame_Texture:SetTexCoord(.075,.925,.075,.925);
+				MBB_MinimapButtonFrame_Texture:SetTexCoord(0,1,0,1);
 			</OnMouseUp>
 			<OnClick>
 				MBB_OnClick(button);
