@@ -1921,6 +1921,14 @@ function MBB_PrepareButton(name)
 			end
 		end
 		
+        -- Torch refreshes its icon with SetShown() instead of Show()/Hide().
+        -- Route that call through the same visibility ownership as other icons.
+        if name == "NightWatchTorchMinimapButton" and buttonframe.SetShown then
+            buttonframe.osetshown = buttonframe.SetShown;
+            buttonframe.SetShown = function(self, shown)
+                if shown then self:Show(); else self:Hide(); end
+            end;
+        end
 		if( buttonframe:HasScript("OnClick") and not hasHeader ) then
 			buttonframe.oclick = buttonframe:GetScript("OnClick");
 			buttonframe:SetScript("OnClick", function(...)
@@ -2012,19 +2020,45 @@ function MBB_PrepareButton(name)
 	end
 end
 
+-- Keep MBB and collected icons out of direct-child minimap replacement scans.
+-- Leatrix Plus wraps non-LibDBIcon buttons under Minimap in substitute icons.
+-- This ordinary Frame preserves the minimap scale without being a button itself.
+local function MBB_GetButtonContainer()
+    if not MBB_MinimapButtonContainer then
+        local holder = CreateFrame("Frame", "MBB_MinimapButtonContainer", Minimap);
+        holder:SetAllPoints(Minimap);
+        holder:EnableMouse(false);
+    end
+    return MBB_MinimapButtonContainer;
+end
+
+local function MBB_SaveOriginalLayout(button)
+    button.MBBOriginalParent = button:GetParent();
+    button.MBBOriginalPoints = {};
+    for index = 1, button:GetNumPoints() do
+        button.MBBOriginalPoints[index] = {button:GetPoint(index)};
+    end
+    button.opoint = button.MBBOriginalPoints[1] or {"TOP", Minimap, "BOTTOM", 0, 0};
+    button.osize = {button:GetHeight(), button:GetWidth()};
+    button.oscale = button:GetScale();
+    if button.MBBIconLibrary and button.showOnMouseover then
+        button.MBBOriginalMouseover = true;
+        button.MBBIconLibrary:ShowOnEnter(button.MBBIconName, false);
+    end
+end
+
 function MBB_AddButton(name)
-	local child = _G[name]
-	
-	child.opoint = {child:GetPoint()};
-	if( not child.opoint[1] ) then
-		child.opoint = {"TOP", Minimap, "BOTTOM", 0, 0};
-	end
-	child.osize = {child:GetHeight(),child:GetWidth()};
-	child.oscale = child:GetScale();
+	local child = _G[name];
+    if not child or MBB_IsInArray(MBB_Buttons, name) then return; end
+    if InCombatLockdown and InCombatLockdown() then return; end
+    MBB_SaveOriginalLayout(child);
 	child.oclearallpoints = child.ClearAllPoints;
 	child.ClearAllPoints = function() end;
 	child.osetpoint = child.SetPoint;
 	child.SetPoint = function() end;
+    if not child.hasParentFrame then
+        child:SetParent(MBB_GetButtonContainer());
+    end
 	if( MBB_IsShown == 0 and not IsPinned(name) ) then
 		if( child.hasParentFrame ) then
 			local parent = child:GetParent();
@@ -2050,33 +2084,44 @@ function MBB_AddButton(name)
 end
 
 function MBB_RestoreButton(name)
-	local button = _G[name]
-	
-	button.oclearallpoints(button);
-	button.osetpoint(button, button.opoint[1], button.opoint[2], button.opoint[3], button.opoint[4], button.opoint[5]);
-	button:SetHeight(button.osize[1]);
-	button:SetWidth(button.osize[2]);
-	if button.oscale then button:SetScale(button.oscale); end
-	button.ClearAllPoints = button.oclearallpoints;
-	button.SetPoint = button.osetpoint;
-	MBB_Debug("EVENT Restoring Button");
-	if( button.hasParentFrame ) then
-		local parent = button:GetParent();
-		parent.oshow(parent);
-	else
-		button.oshow(button);
-	end
-	
-	table.insert(MBB_Exclude, name);
-	local i = MBB_IsInArray(MBB_Buttons, button:GetName());
-	if( i ) then
-		table.remove(MBB_Buttons, i);
-	end
-	MBB_ButtonOrder_EnsureName(name);
-	MBB_ButtonOrder_ApplyToCollected();
-	if MBB_ButtonManagerFrame and MBB_ButtonManagerFrame:IsShown() and MBB_ButtonManager_Refresh then
-		MBB_ButtonManager_Refresh();
-	end
+    local button = _G[name];
+    if not button or not MBB_IsInArray(MBB_Buttons, name) then return; end
+    if InCombatLockdown and InCombatLockdown() then return; end
+
+    -- Release ownership before Show(): the original addon may reposition on show.
+    local clear, point = button.oclearallpoints, button.osetpoint;
+    button.ClearAllPoints, button.SetPoint = clear, point;
+    if button.MBBOriginalParent then button:SetParent(button.MBBOriginalParent); end
+    clear(button);
+    local points = button.MBBOriginalPoints;
+    if points and #points > 0 then
+        for _, anchor in ipairs(points) do point(button, unpack(anchor)); end
+    else
+        point(button, unpack(button.opoint));
+    end
+    button:SetHeight(button.osize[1]);
+    button:SetWidth(button.osize[2]);
+    if button.oscale then button:SetScale(button.oscale); end
+
+    if not MBB_IsInArray(MBB_Exclude, name) then table.insert(MBB_Exclude, name); end
+    local i = MBB_IsInArray(MBB_Buttons, name);
+    if i then table.remove(MBB_Buttons, i); end
+    if button.hasParentFrame then
+        local parent = button:GetParent();
+        parent.oshow(parent);
+    else
+        button.oshow(button);
+    end
+    if button.MBBOriginalMouseover and button.MBBIconLibrary then
+        button.MBBIconLibrary:ShowOnEnter(button.MBBIconName, true);
+    end
+    button.MBBOriginalMouseover = nil;
+    button.MBBOriginalPoints, button.MBBOriginalParent = nil, nil;
+    MBB_ButtonOrder_EnsureName(name);
+    MBB_ButtonOrder_ApplyToCollected();
+    if MBB_ButtonManagerFrame and MBB_ButtonManagerFrame:IsShown() and MBB_ButtonManager_Refresh then
+        MBB_ButtonManager_Refresh();
+    end
 end
 
 function MBB_SelectSortOrder(selected)
@@ -2515,7 +2560,7 @@ local function MBB_GetChildren(parent)
     return result;
 end
 
--- Two startup scans only. Due scans wait for combat to end.
+-- Four startup scans only. Due scans wait for combat to end.
 local startupScanTimes;
 function MBB_OnUpdate(elapsed)
     if (not MBB_Options) then return; end
@@ -2562,13 +2607,44 @@ function MBB_Rescan(silent)
 	end
 
 	local added = 0
-	local children = MBB_GetChildren(Minimap)
+    local children, seen = {}, {};
+    local function AddCandidate(child)
+        if child and not seen[child] then
+            seen[child] = true;
+            children[#children + 1] = child;
+        end
+    end
+    for _, child in ipairs(MBB_GetChildren(Minimap)) do AddCandidate(child); end
+    for _, child in ipairs(MBB_GetChildren(MinimapBackdrop)) do AddCandidate(child); end
+    -- Night Watch Torch anchors this settings icon to Minimap, but parents it
+    -- to UIParent. Look up only its exact name; never scan all UIParent frames
+    -- or take the separate secure torch-use button.
+    local torch = _G["NightWatchTorchMinimapButton"];
+    if torch and torch:GetParent() == UIParent then AddCandidate(torch); end
+    if LibStub then
+        local ok, icons = pcall(LibStub, "LibDBIcon-1.0", true);
+        if ok and icons and icons.GetButtonList and icons.GetMinimapButton then
+            for _, iconName in ipairs(icons:GetButtonList()) do
+                local child = icons:GetMinimapButton(iconName);
+                -- Do not take buttons already owned by another collector.
+                if child and (child:GetParent() == Minimap or child:GetParent() == MinimapBackdrop) then
+                    child.MBBIconLibrary, child.MBBIconName = icons, iconName;
+                    AddCandidate(child);
+                end
+            end
+        end
+    end
 
 	for _, child in ipairs(children) do
 		local name = child:GetName()
-		if( name and not child.oshow ) then
-			-- Shared by startup discovery and manual rescanning
-			if( (child:HasScript("OnClick") and not MBB_IsKnownButton(name, 3)) or MBB_isButtonToBeIncluded(name) ) then
+        if name and not child.oshow and name ~= "LibDBIcon10_LeaPlusCustomIcon_MBB_MinimapButtonFrame" then
+            -- Named clickable icons only; secure/forbidden frames are never collected.
+            local safe = not (child.IsForbidden and child:IsForbidden()) and
+                not (child.IsProtected and child:IsProtected());
+            local clickable = child:HasScript("OnClick") or
+                (child.IsObjectType and child:IsObjectType("Button") and
+                (child:HasScript("OnMouseUp") or child:HasScript("OnMouseDown")));
+            if safe and ((clickable and not MBB_IsKnownButton(name, 3)) or MBB_isButtonToBeIncluded(name)) then
 				MBB_PrepareButton(name)
 
 				-- Add only if not excluded and not already in bar
@@ -2777,7 +2853,7 @@ end
 function MBB_SetButtonPosition()
     if (MBB_Options.AttachToMinimap == 1) then
         MBB_MinimapButtonFrame:ClearAllPoints();
-        MBB_MinimapButtonFrame:SetParent(Minimap);
+        MBB_MinimapButtonFrame:SetParent(MBB_GetButtonContainer());
         MBB_MinimapButtonFrame:SetMovable(false);
         MBB_MinimapButtonFrame:SetPoint("TOPLEFT", Minimap, "TOPLEFT", MBB_Options.ButtonPos[1], MBB_Options.ButtonPos[2]);
     else
@@ -3311,6 +3387,6 @@ startupScanEvents:RegisterEvent("PLAYER_LOGIN");
 startupScanEvents:SetScript("OnEvent", function(self)
     if (startupScanTimes) then return; end
     local now = GetTime();
-    startupScanTimes = {now + 3, now + 90};
+    startupScanTimes = {now + 3, now + 10, now + 20, now + 90};
     self:UnregisterEvent("PLAYER_LOGIN");
 end);

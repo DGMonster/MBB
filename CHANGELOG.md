@@ -1,5 +1,25 @@
 # Changelog
 
+## Unreleased
+
+### English
+
+- Recognize Night Watch Torch's UIParent-owned minimap settings icon by its exact frame name and preserve MBB visibility during Torch refreshes. The secure torch-use button is not collected.
+- Keep MBB and collected icons outside Leatrix Plus's direct minimap-button replacement scan.
+- Restore the original parent, all anchor points and dimensions when returning icons to the minimap; release position control before their OnShow handler runs.
+- Prevent LibDBIcon mouseover fading while an icon is collected and restore its previous mouseover behavior when released.
+- Discover clickable icons on the minimap backdrop and registered LibDBIcon icons without taking buttons from other collectors.
+- Scan automatically only at 3, 10, 20 and 90 seconds after login or reload. Startup scans delayed by combat are coalesced and performed afterwards. Addons loaded later do not trigger automatic scans; manual rescanning remains available.
+
+### Deutsch
+
+- Das unter UIParent erstellte Minimap-Einstellungssymbol von Night Watch Torch gezielt am Frame-Namen erkennen und seine Sichtbarkeit bei Torch-Aktualisierungen über MBB steuern. Der geschützte Button zum Benutzen der Fackel wird nicht eingesammelt.
+- MBB und eingesammelte Symbole vor der direkten Minimap-Button-Ersetzung durch Leatrix Plus schützen.
+- Beim Zurückgeben den ursprünglichen übergeordneten Frame, alle Ankerpunkte und Abmessungen wiederherstellen. Die Positionssteuerung wird vor dem ursprünglichen OnShow freigegeben.
+- LibDBIcon-Mausüberblendung während der Verwaltung durch MBB aussetzen und beim Zurückgeben wiederherstellen.
+- Anklickbare Symbole am Minimap-Hintergrund und registrierte LibDBIcon-Symbole erkennen, ohne Symbole anderer Sammler zu übernehmen.
+- Automatische Suchen ausschließlich nach 3, 10, 20 und 90 Sekunden nach Login oder Reload. Im Kampf fällige Startscans werden gebündelt nachgeholt. Später geladene Addons lösen keine automatische Suche aus; manuelles Neuscannen bleibt möglich.
+
 ## v2.0.14-rc
 
 ### English
