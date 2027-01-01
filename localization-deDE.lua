@@ -153,3 +153,8 @@ if GetLocale() == "deDE" then
     MBB_BUTTON_EXPANSION_OVERVIEW = "WoW-Übersicht";
     BINDING_HEADER_MBB_REBORN = "MinimapButtonBag Reborn";
 end
+
+if GetLocale() == "deDE" then
+    MBB_OPTIONS_MAIN_BUTTON_HOVER = "MBB-Button nur bei Mauszeiger";
+    MBB_OPTIONS_MAIN_BUTTON_HOVER_HINT = "Blendet den MBB-Button aus, bis der Mauszeiger darüber liegt. Bei geöffneter Tasche, beim Verschieben und in den MBB-Einstellungen bleibt er sichtbar. Betrifft nur den MBB-Button; angepinnte Icons behalten ihre eigene Sichtbarkeit.";
+end

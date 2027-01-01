@@ -1,9 +1,14 @@
 # Changelog
 
-## Unreleased
+## v2.0.16-rc
 
 ### English
 
+- Prevent SexyMap fade animations from making collected LibDBIcon icons transparent, including when SexyMap initializes later. Its visibility control resumes when icons are released from MBB; SexyMap preferences are unchanged.
+- Align the new mouseover checkbox and its label with the position controls; add space before the profile section in both settings windows.
+- Add an optional, profile-specific mouseover-only MBB button; keep it visible while the bag is open, during dragging and in settings. Disabled by default.
+- Apply collected-icon visibility rules to native SetShown calls, including header parents, instead of only Night Watch Torch. Preserve pinning, exclusions and addon-requested hiding.
+- Restore the MBB button's own hidden/alpha state when applying its saved position and during bounded startup/manual scans. Do not force the minimap or other addons visible.
 - Recognize Night Watch Torch's UIParent-owned minimap settings icon by its exact frame name and preserve MBB visibility during Torch refreshes. The secure torch-use button is not collected.
 - Keep MBB and collected icons outside Leatrix Plus's direct minimap-button replacement scan.
 - Restore the original parent, all anchor points and dimensions when returning icons to the minimap; release position control before their OnShow handler runs.
@@ -13,12 +18,29 @@
 
 ### Deutsch
 
+- Verhindern, dass SexyMap-Animationen eingesammelte LibDBIcon-Symbole transparent machen, auch bei späterer SexyMap-Initialisierung. Nach dem Lösen aus MBB übernimmt SexyMap wieder die Sichtbarkeit; seine Einstellungen bleiben unverändert.
+- Neue Mauszeiger-Checkbox samt Beschriftung an den Positionsoptionen ausrichten und vor dem Profilbereich in beiden Einstellungsfenstern mehr Platz schaffen.
+- Optionale, profilbezogene Anzeige des MBB-Buttons nur bei Mauszeiger ergänzt. Bei geöffneter Tasche, beim Verschieben und in den Einstellungen bleibt er sichtbar. Standardmäßig deaktiviert.
+- Sichtbarkeitsregeln der gesammelten Icons auch für native SetShown-Aufrufe und übergeordnete Header anwenden, statt nur für Night Watch Torch. Anpinnen, Ausschlüsse und vom Addon gewünschtes Ausblenden bleiben erhalten.
+- Eigenen Sichtbarkeits-/Alpha-Zustand des MBB-Buttons beim Anwenden seiner gespeicherten Position und bei den begrenzten Start-/manuellen Scans wiederherstellen. Minimap und fremde Addons werden nicht zwangsweise eingeblendet.
 - Das unter UIParent erstellte Minimap-Einstellungssymbol von Night Watch Torch gezielt am Frame-Namen erkennen und seine Sichtbarkeit bei Torch-Aktualisierungen über MBB steuern. Der geschützte Button zum Benutzen der Fackel wird nicht eingesammelt.
 - MBB und eingesammelte Symbole vor der direkten Minimap-Button-Ersetzung durch Leatrix Plus schützen.
 - Beim Zurückgeben den ursprünglichen übergeordneten Frame, alle Ankerpunkte und Abmessungen wiederherstellen. Die Positionssteuerung wird vor dem ursprünglichen OnShow freigegeben.
 - LibDBIcon-Mausüberblendung während der Verwaltung durch MBB aussetzen und beim Zurückgeben wiederherstellen.
 - Anklickbare Symbole am Minimap-Hintergrund und registrierte LibDBIcon-Symbole erkennen, ohne Symbole anderer Sammler zu übernehmen.
 - Automatische Suchen ausschließlich nach 3, 10, 20 und 90 Sekunden nach Login oder Reload. Im Kampf fällige Startscans werden gebündelt nachgeholt. Später geladene Addons lösen keine automatische Suche aus; manuelles Neuscannen bleibt möglich.
+
+## v2.0.15-rc
+
+### English
+
+- Mark the bag as closed before hiding collected buttons, preventing reentrant addon Show calls during closing from leaving an earlier icon visible.
+- Update TOC metadata and source-version fallback to v2.0.15-rc.
+
+### Deutsch
+
+- Die Tasche vor dem Ausblenden der gesammelten Buttons als geschlossen markieren, damit erneute Show-Aufrufe waehrend des Schliessens bereits versteckte Icons nicht wieder einblenden.
+- TOC-Versionsangabe und Versionsfallback auf v2.0.15-rc aktualisiert.
 
 ## v2.0.14-rc
 

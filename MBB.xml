@@ -62,6 +62,7 @@
 				MBB_OnClick(button);
 			</OnClick>
 			<OnEnter>
+				MBB_SetMainButtonHovered(true);
 				MBB_ShowTimeout = -1;
 				GameTooltip:SetOwner(self, "ANCHOR_LEFT");
 				GameTooltip:AddLine("MinimapButtonBag Reborn");
@@ -70,15 +71,19 @@
 				GameTooltip:Show();
 			</OnEnter>
 			<OnLeave>
+				MBB_SetMainButtonHovered(false);
 				MBB_ShowTimeout = 0;
 				GameTooltip:Hide();
 			</OnLeave>
 			<OnDragStart>
 				if( MBB_Options.AttachToMinimap == 1 ) then
+					self.MBBDragging = true;
 					MBB_DragFlag = 1;
 				elseif MBB_Options.DetachedButtonLocked ~= 1 then
+					self.MBBDragging = true;
 					self:StartMoving();
 				end
+				MBB_UpdateMainButtonVisibility();
 			</OnDragStart>
 			<OnDragStop>
 				if( MBB_Options.AttachToMinimap == 1 ) then
@@ -90,6 +95,8 @@
 					self:StopMovingOrSizing();
 					MBB_SnapDetachedButtonToScreen();
 				end
+				self.MBBDragging = false;
+				MBB_UpdateMainButtonVisibility();
 			</OnDragStop>
 			<OnUpdate>
 				MBB_OnUpdate(elapsed);
@@ -137,7 +144,7 @@
 	</Button>
 	<Frame name="MBB_OptionsFrame" inherits="BackdropTemplate" hidden="true" parent="UIParent" toplevel="true" movable="true" enableMouse="true" frameStrata="DIALOG">
 		<Size>
-			<AbsDimension x="480" y="541" />
+			<AbsDimension x="480" y="573" />
 		</Size>
 		<Anchors>
 			<Anchor point="CENTER" />
@@ -187,7 +194,7 @@
 					<Anchors><Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="28" y="-298" /></Offset></Anchor></Anchors>
 				</FontString>
 				<FontString inherits="GameFontNormal" text="MBB_OPTIONS_SECTION_PROFILE">
-					<Anchors><Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="28" y="-421" /></Offset></Anchor></Anchors>
+					<Anchors><Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="28" y="-453" /></Offset></Anchor></Anchors>
 				</FontString>
 				<FontString inherits="GameFontHighlight" text="MBB_OPTIONS_SECTION_SORT">
 					<Anchors><Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="28" y="-184" /></Offset></Anchor></Anchors>
@@ -852,7 +859,7 @@
 <Frame name="$parent_ProfileDropDown" inherits="UIDropDownMenuTemplate">
     <Size><AbsDimension x="220" y="32" /></Size>
     <Anchors>
-        <Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="145" y="-443" /></Offset></Anchor>
+        <Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="145" y="-475" /></Offset></Anchor>
     </Anchors>
     <Scripts>
         <OnLoad>
@@ -934,6 +941,31 @@
         <OnShow>self:SetChecked(MBB_Options.ClickSound == true);</OnShow>
     </Scripts>
 </CheckButton>
+<CheckButton name="$parent_MainButtonOnHover" inherits="UICheckButtonTemplate">
+    <Size><AbsDimension x="26" y="26" /></Size>
+    <Anchors>
+        <Anchor point="TOPLEFT" relativeTo="$parent_SnapEdgesCheck" relativePoint="BOTTOMLEFT"><Offset><AbsDimension x="0" y="-2" /></Offset></Anchor>
+    </Anchors>
+    <Scripts>
+        <OnLoad>
+            self.Text:SetText(MBB_OPTIONS_MAIN_BUTTON_HOVER);
+            self.Text:ClearAllPoints();
+            self.Text:SetPoint("LEFT", self, "RIGHT", 2, 1);
+            self.Text:SetJustifyH("LEFT");
+            self.Text:SetTextColor(1, 1, 1);
+            self.Text:SetWidth(260);
+            self.Text:SetWordWrap(false);
+        </OnLoad>
+        <OnShow>self:SetChecked(MBB_Options.MainButtonOnHover == true);</OnShow>
+        <OnEnter>
+            GameTooltip:SetOwner(self, "ANCHOR_RIGHT");
+            GameTooltip:SetText(MBB_OPTIONS_MAIN_BUTTON_HOVER);
+            GameTooltip:AddLine(MBB_OPTIONS_MAIN_BUTTON_HOVER_HINT, 1, 1, 1, true);
+            GameTooltip:Show();
+        </OnEnter>
+        <OnLeave>GameTooltip:Hide();</OnLeave>
+    </Scripts>
+</CheckButton>
 <Button name="$parent_ManagerButton" inherits="UIPanelButtonTemplate" text="MBB_MANAGER_BUTTON">
     <Size>
         <AbsDimension x="210" y="23" />
@@ -969,7 +1001,7 @@
         <AbsDimension x="118" y="23" />
     </Size>
     <Anchors>
-        <Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="336" y="-447" /></Offset></Anchor>
+        <Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="336" y="-479" /></Offset></Anchor>
     </Anchors>
     <Scripts>
         <OnClick>
@@ -992,13 +1024,14 @@
 					<AbsDimension x="145" y="23" />
 				</Size>
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="69" y="-486" /></Offset></Anchor>
+					<Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="69" y="-518" /></Offset></Anchor>
 				</Anchors>
 				<Scripts>
 					<OnClick>
 						MBB_CommitButtonScalePreview();
                         MBB_OptionsFrame:Hide();
 						MBB_Options.ClickSound = MBB_OptionsFrame_ClickSound:GetChecked() and true or false;
+                        MBB_Options.MainButtonOnHover = MBB_OptionsFrame_MainButtonOnHover:GetChecked() and true or false;
                         MBB_Options.CollapseTimeout = MBB_OptionsFrame_TimeoutSlider:GetValue();
 						if( MBB_OptionsFrame_LeftRadio:GetChecked() ) then
 							MBB_Options.ExpandDirection = 1;
@@ -1025,6 +1058,7 @@
 						MBB_Options.ManualButtonOrder = MBB_OptionsFrame_ManualOrder:GetChecked() and 1 or 0;
 						MBB_Options.ReverseAlphabeticalOrder = MBB_OptionsFrame_ReverseOrder:GetChecked() and 1 or 0;
 						MBB_SetPositions();
+                        MBB_UpdateMainButtonVisibility(true);
 					</OnClick>
 				</Scripts>
 			</Button>
@@ -1033,7 +1067,7 @@
 					<AbsDimension x="145" y="23" />
 				</Size>
 				<Anchors>
-					<Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="266" y="-486" /></Offset></Anchor>
+					<Anchor point="TOPLEFT" relativeTo="$parent"><Offset><AbsDimension x="266" y="-518" /></Offset></Anchor>
 				</Anchors>
 				<Scripts>
 					<OnClick>

@@ -62,7 +62,7 @@ loader:SetScript("OnEvent", function(self)
     scroll:SetPoint("TOPLEFT", 0, -48);
     scroll:SetPoint("BOTTOMRIGHT", -30, 58);
     local content = CreateFrame("Frame", nil, scroll);
-    content:SetSize(500, 478);
+    content:SetSize(500, 510);
     scroll:SetScrollChild(content);
 
     local sectionBackdrop = {
@@ -75,8 +75,8 @@ loader:SetScript("OnEvent", function(self)
     local sectionBounds = {
         { 54, 131 },  -- Bar
         { 147, 295 }, -- Layout
-        { 312, 414 }, -- Position
-        { 435, 477 }, -- Profile
+        { 312, 446 }, -- Position
+        { 467, 509 }, -- Profile
     };
     for _, bounds in ipairs(sectionBounds) do
         local section = CreateFrame("Frame", nil, content, "BackdropTemplate");

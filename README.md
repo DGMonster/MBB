@@ -22,6 +22,7 @@ With the new **Button Manager**, custom button sorting, profiles and flexible po
 - Configurable secondary row direction
 - Adjustable maximum buttons per row
 - Auto-hide support
+- Optional mouseover-only visibility for the MBB button (off by default)
 - Detachable and freely movable MBB button
 - Position locking
 - Snapping to WoW window edges
@@ -205,3 +206,13 @@ Many thanks to the original authors for creating and maintaining the project.
 GitHub repository:
 
 https://github.com/DGMonster/MBB
+
+## MBB button visibility
+
+Enable **MBB button only on mouseover** in `/mbb` settings and confirm with OK. The button stays visible while the bag is open, while dragging, and in MBB settings. The option belongs to the active MBB profile and does not change pinned icons or another addon's settings.
+
+Leatrix Plus: its **Hide addon buttons** option can conflict with collected icons. Disable that option when troubleshooting MBB; MBB does not change Leatrix preferences.
+
+Deutsch: **MBB-Button nur bei Mauszeiger** in den `/mbb`-Einstellungen einschalten und mit OK übernehmen. Die Option ist standardmäßig aus und wird im aktiven MBB-Profil gespeichert. Bei geöffneter Tasche, beim Verschieben und in den Einstellungen bleibt der Button sichtbar. Bei Problemen mit Leatrix Plus dessen Option **Addon-Buttons ausblenden** deaktivieren.
+
+SexyMap: collected LibDBIcon icons use MBB visibility while in the bag. SexyMap fading resumes when released; its settings are not edited. Tested in simulation with the supplied SexyMap v12.1.8 Classic and Retail button modules. This does not confirm the separate report of the MBB main button disappearing on login/reload.

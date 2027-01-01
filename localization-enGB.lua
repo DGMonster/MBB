@@ -141,3 +141,6 @@ MBB_MANAGER_UNPIN = "Unpin button";
 MBB_TOOLTIP_HOLD_BAR = "Middle-click to hold or release the bar";
 
 MBB_BUTTON_EXPANSION_OVERVIEW = "WoW Overview";
+
+MBB_OPTIONS_MAIN_BUTTON_HOVER = "MBB button only on mouseover";
+MBB_OPTIONS_MAIN_BUTTON_HOVER_HINT = "Hide the MBB button until the pointer is over it. It stays visible while the bag is open, while dragging, and in MBB settings. Only the MBB button is affected; pinned icons keep their own visibility.";

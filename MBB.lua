@@ -18,7 +18,7 @@ local function MBB_GetMetadata(field)
 end
 
 local rawVersion = MBB_GetMetadata("Version")
-local sourceVersion = "v2.0.14-rc"
+local sourceVersion = "v2.0.16-rc"
 
 -- Read the version from TOC metadata when available. When the addon is
 -- installed directly from the source tree, do not accidentally read the
@@ -55,6 +55,31 @@ local function IsPinned(name)
     return MBB_Options and MBB_Options.PinnedButtons and MBB_Options.PinnedButtons[name] == true;
 end
 
+-- SexyMap keeps its fade animations attached after collection. Suppress only
+-- that known animation while MBB owns the icon; exclusions immediately return
+-- control. No SexyMap preferences or methods are replaced.
+local sexyMapFadeHooks=setmetatable({}, {__mode="k"});
+local function MBB_OwnsIcon(button)
+    local name=button and button:GetName();
+    return name and MBB_IsInArray(MBB_Buttons,name) and not MBB_IsInArray(MBB_Exclude,name);
+end
+
+local function MBB_ProtectCollectedFade(button)
+    if not MBB_OwnsIcon(button) or button.MBBRestoringAlpha then return; end
+    local fade=button.sexyMapFadeOut;
+    if not fade or not fade.HookScript then return; end
+    if not sexyMapFadeHooks[fade] then
+        sexyMapFadeHooks[fade]=true;
+        fade:HookScript("OnPlay",function()
+            if MBB_OwnsIcon(button) then MBB_ProtectCollectedFade(button); end
+        end);
+    end
+    button.MBBRestoringAlpha=true;
+    fade:Stop();
+    if button:GetAlpha()==0 then button:SetAlpha(1); end
+    button.MBBRestoringAlpha=nil;
+end
+
 local function SetBarHeld(held)
     keepBarOpen = held;
     MBB_MinimapButtonFrame_HoldMark:SetShown(held);
@@ -71,6 +96,7 @@ MBB_DefaultOptions = {
 	["AltExpandDirection"] = 4,
 	["ButtonScale"] = 1.0,
     ["ClickSound"] = false,
+    ["MainButtonOnHover"] = false,
 	["ManualButtonOrder"] = 1,
 	["PinnedButtons"] = {},
 	["ReverseAlphabeticalOrder"] = 0,
@@ -1887,6 +1913,13 @@ function MBB_PrepareButton(name)
 					MBB_SetPositions();
 				end
 			end
+
+            if parent.SetShown and not parent.MBBOriginalSetShown then
+                parent.MBBOriginalSetShown=parent.SetShown;
+                parent.SetShown=function(self,shown)
+                    if shown then self:Show(); else self:Hide(); end
+                end;
+            end
 		end
 		
 		buttonframe.oshow = buttonframe.Show;
@@ -1921,13 +1954,21 @@ function MBB_PrepareButton(name)
 			end
 		end
 		
-        -- Torch refreshes its icon with SetShown() instead of Show()/Hide().
-        -- Route that call through the same visibility ownership as other icons.
-        if name == "NightWatchTorchMinimapButton" and buttonframe.SetShown then
+        -- Native SetShown bypasses Lua Show/Hide overrides. Every collected
+        -- ordinary icon must use the same bag/pin/exclusion visibility rules.
+        if buttonframe.SetShown then
             buttonframe.osetshown = buttonframe.SetShown;
             buttonframe.SetShown = function(self, shown)
                 if shown then self:Show(); else self:Hide(); end
             end;
+        end
+        -- The fade group may be created after MBB collects the icon. Detect it
+        -- on SexyMap's own alpha updates, without polling or changing other UI.
+        if hooksecurefunc and not buttonframe.MBBSexyMapAlphaHooked then
+            buttonframe.MBBSexyMapAlphaHooked=true;
+            hooksecurefunc(buttonframe,"SetAlpha",function(self)
+                MBB_ProtectCollectedFade(self);
+            end);
         end
 		if( buttonframe:HasScript("OnClick") and not hasHeader ) then
 			buttonframe.oclick = buttonframe:GetScript("OnClick");
@@ -2020,6 +2061,27 @@ function MBB_PrepareButton(name)
 	end
 end
 
+-- Fade only our own button. Keeping its mouse region active makes a fully
+-- transparent button discoverable without changing another minimap addon's UI.
+local mainButtonHovered,mainButtonLeftAt=false,-100;
+function MBB_UpdateMainButtonVisibility(recover)
+    local button=MBB_MinimapButtonFrame;
+    if not button or not MBB_Options then return; end
+    local settingsOpen=MBB_OptionsFrame and MBB_OptionsFrame:IsShown();
+    local visible=MBB_Options.MainButtonOnHover~=true or mainButtonHovered or
+        MBB_IsShown==1 or MBB_DragFlag==1 or button.MBBDragging or settingsOpen or
+        GetTime()-mainButtonLeftAt<0.2;
+    if recover and not InCombatLockdown() and not button:IsShown() then button:Show(); end
+    local alpha=visible and 1 or 0;
+    if button:GetAlpha()~=alpha then button:SetAlpha(alpha); end
+end
+
+function MBB_SetMainButtonHovered(hovered)
+    mainButtonHovered=hovered==true;
+    if not mainButtonHovered then mainButtonLeftAt=GetTime(); end
+    MBB_UpdateMainButtonVisibility();
+end
+
 -- Keep MBB and collected icons out of direct-child minimap replacement scans.
 -- Leatrix Plus wraps non-LibDBIcon buttons under Minimap in substitute icons.
 -- This ordinary Frame preserves the minimap scale without being a button itself.
@@ -2078,6 +2140,7 @@ function MBB_AddButton(name)
 	if( i ) then
 		table.remove(MBB_Exclude, i);
 	end
+    MBB_ProtectCollectedFade(child);
 	if MBB_ButtonManagerFrame and MBB_ButtonManagerFrame:IsShown() and MBB_ButtonManager_Refresh then
 		MBB_ButtonManager_Refresh();
 	end
@@ -2377,6 +2440,7 @@ function MBB_OnClick(arg1, silent)
             if MBB_IsShown == 0 then MBB_OnClick("LeftButton", true); end
             SetBarHeld(true);
         end
+        MBB_UpdateMainButtonVisibility();
         return;
     end
 	if( arg1 and arg1 == "RightButton" and IsControlKeyDown() ) then
@@ -2432,9 +2496,13 @@ function MBB_OnClick(arg1, silent)
 			--MBB_ShowTimeout = 0;
 		end
 	end
+    MBB_UpdateMainButtonVisibility();
 end
 
 function MBB_HideButtons()
+    -- Close first: an addon's OnHide may refresh an icon already hidden above.
+    -- Its wrapped Show() must see the closed state throughout this transition.
+    MBB_IsShown = 0;
     SetBarHeld(false);
 	MBB_ShowTimeout = -1;
 	for i,name in ipairs(MBB_Buttons) do
@@ -2468,7 +2536,7 @@ function MBB_HideButtons()
 			buttonhideframe.ohide(buttonhideframe);
 		end
 	end
-	MBB_IsShown = 0;
+    if MBB_UpdateMainButtonVisibility then MBB_UpdateMainButtonVisibility(); end
 end
 
 function MBB_IsKnownButton(name, opt)
@@ -2564,6 +2632,7 @@ end
 local startupScanTimes;
 function MBB_OnUpdate(elapsed)
     if (not MBB_Options) then return; end
+    if MBB_Options.MainButtonOnHover==true then MBB_UpdateMainButtonVisibility(); end
     if (startupScanTimes and not InCombatLockdown()) then
         local now = GetTime();
         if (now >= startupScanTimes[1] and MBB_Options) then
@@ -2657,6 +2726,9 @@ function MBB_Rescan(silent)
 	end
 
 	MBB_SetPositions()
+    -- Bounded startup/manual rescans also recover our own stale hidden/alpha
+    -- state. This never forces the minimap or another addon's buttons visible.
+    MBB_UpdateMainButtonVisibility(true);
 
 	-- Chat feedback (localized if available)
 	if (silent) then return true; end
@@ -2882,6 +2954,7 @@ function MBB_SetButtonPosition()
 
         MBB_MinimapButtonFrame:SetPoint(MBB_Options.DetachedButtonPos, UIParent, MBB_Options.DetachedButtonPos, x, y);
     end
+    MBB_UpdateMainButtonVisibility(true);
 end
 
 
